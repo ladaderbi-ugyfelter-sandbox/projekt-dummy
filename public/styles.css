@@ -1,6 +1,6 @@
 /* Ládaderbi – Ügyféltér projekt: egyszerű, reszponzív stílus, külső függőség nélkül. */
 :root {
-  --hatter: #16a34a; --felulet: #fff; --szoveg: #1f2937; --halvany: #6b7280;
+  --hatter: #fff; --felulet: #fff; --szoveg: #1f2937; --halvany: #6b7280;
   --fo: #2563eb; --fo-sotet: #1d4ed8; --keret: #e5e7eb; --kerekites: 12px;
   --beadva: #3b82f6; --folyamatban: #f59e0b; --lezarva: #10b981; --hiba: #dc2626;
 }
