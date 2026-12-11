@@ -85,6 +85,20 @@ szerepek:
     max_turns: 40
     timeout_minutes: 30
     max_budget_usd: 2.00
+  atnezo:                # v0.3: független átnéző – más utasítással, a fejlesztő önértékelése nélkül fut
+    szint: fast           # a kísérletben a felderítőnél és a fejlesztőnél bevált "auto" modellel
+    max_szint: standard
+    api_kulcs: CURSOR_API_KEY
+    max_turns: 15
+    timeout_minutes: 12
+    max_budget_usd: 1.00
+  biztonsagi-ellenor:     # v0.3: prompt-injekciós kapu 2. lépése (csak Read, Write; nonce-határolt adat)
+    szint: fast
+    max_szint: standard
+    api_kulcs: CURSOR_API_KEY
+    max_turns: 5
+    timeout_minutes: 5
+    max_budget_usd: 0.30
   or-pr-kapu:
     szint: standard
     max_szint: strong
@@ -116,7 +130,7 @@ felminosites:
     - ".github/**"
     - ".pipeline/**"
   # Ezekre a szerepekre nem vonatkozik (a felderítő olcsó maradjon; a DRED amúgy is strong)
-  kivetel_szerepek: [felderito, dred]
+  kivetel_szerepek: [felderito, biztonsagi-ellenor, dred]
 
 # 3. réteg – eszkaláció és megállás. A hívó a "kor" inputban adja át, hányadik próbálkozás ez
 # (1 = első futás). Sikertelen kör: piros tesztek, az Őr visszadobta, vagy a futás korlátba ütközött.
@@ -125,6 +139,12 @@ eszkalacio:
   max_kor_osszesen: 4            # utána nincs több AI-futás
   kimerules_utan: emberhez       # allapot:emberhez – a láda áll, nem éget tovább tokent
   korlatba_utkozes: sikertelen_kor  # --max-turns / --max-budget-usd / időtúllépés sikertelen körnek számít
+
+# v0.3 – az átnéző és a visszakérdezés körkorlátja (a max_kor_osszesen keretén belül)
+atnezes:
+  max_javito_kor: 1              # JAVITANDO után legfeljebb ennyi automatikus javító kör; utána KEZI_ATNEZES
+kerdes:
+  max_kerdes_kor: 2              # ennyi strukturált kérdés után a felderítő már nem kérdezhet (spec-kártya jön)
 
 # 4. réteg (folyt.) – kontextus: kevesebb bemeneti token = kisebb költség.
 kontextus:

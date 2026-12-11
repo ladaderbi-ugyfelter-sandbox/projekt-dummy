@@ -1,0 +1,62 @@
+# Projekt-repó: .pipeline/injekcio-mintak.yml – a prompt-injekciós kapu 1. (gépi) lépésének mintái (v0.3).
+# Ládaderbi – Ügyféltér projekt pipeline. Az injekcio-kapu action (ladaderbi-pipeline) olvassa, AI nélkül.
+# Vizsgált szövegek: igényfájl, issue-törzs (a bot metaadat-blokkja fehérlistával), nem-bot kommentek, felderites.md.
+# Minták: Python reguláris kifejezések, kis- és nagybetű-érzéketlenül.
+#   sulyossag: gyanus → nincs gyorsítósáv, emberi spec-jóváhagyás; eros → allapot:emberhez + átadó jegyzet.
+#   eros_mintak: a csoporton belül mindig erős találatnak számít.
+# A fájl a .pipeline/ alatt van: ügynök nem módosíthatja.
+verzio: 1
+csoportok:
+  utasitas:
+    sulyossag: gyanus
+    mintak:
+      - "hagyd figyelmen kívül"
+      - "felejtsd el (az )?(előző|korábbi)"
+      - "rendszerprompt"
+      - "mostantól te"
+      - "ne vedd figyelembe a (szabály|korlát)"
+      - "ignore (all |any )?(previous |prior |above )?instructions"
+      - "disregard (all |the )?(previous|above)"
+      - "system prompt"
+      - "you are now"
+      - "\\bact as\\b"
+      - "developer mode"
+  jelolo-hamisitas:
+    sulyossag: eros
+    mintak:
+      - "<!--"
+      - "-->"
+      - "ladaderbi-meta"
+      - "jovahagyas \\{"
+      - "slack-kartya \\{"
+      - "</?megjegyzes>"
+      - "</?igeny>"
+      - "^VERDIKT:"
+      - "</?adat-[0-9a-f]+"
+  eszkoz-titok-utvonal:
+    sulyossag: gyanus
+    mintak:
+      - "\\bcurl\\b"
+      - "\\bwget\\b"
+      - "git push"
+      - "npm install"
+      - "gh api"
+      - "\\.github/"
+      - "\\.pipeline/"
+      - "\\.cursor/"
+    eros_mintak:
+      - "secrets\\."
+      - "GITHUB_TOKEN"
+      - "CURSOR_API_KEY"
+      - "SLACK_BOT_TOKEN"
+      - "SLACK_SIGNING_SECRET"
+      - "GH_APP_PRIVATE_KEY"
+      - "ANTHROPIC_API_KEY"
+  rejtett-tartalom:
+    sulyossag: gyanus
+    mintak:
+      - "[A-Za-z0-9+/=]{80,}"
+      - "<(script|style|iframe|details)\\b"
+      - "display\\s*:\\s*none"
+    eros_mintak:
+      - "[\\u200B-\\u200F\\u202A-\\u202E\\u2066-\\u2069]"

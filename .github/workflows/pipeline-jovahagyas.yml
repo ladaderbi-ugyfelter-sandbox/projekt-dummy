@@ -1,29 +1,50 @@
-# Vékony hívó: a Slack-gombokból érkező repository_dispatch (jovahagyas_megerkezett) indítja.
-# Kézi újraindítás (pl. elakadt futás után): Actions → pipeline-jovahagyas → Run workflow, ugyanazokkal az adatokkal,
-# amelyeket a Slack-bot küldene (a jóváhagyás a változatra szól: az artifact_sha-nak a láda-ág fejének kell lennie).
+# Vékony hívó: a Slack-gombokból (vagy a gyorsítósávból) érkező repository_dispatch (jovahagyas_megerkezett) indítja.
+# Kézi újraindítás (pl. elakadt futás után): Actions → pipeline-jovahagyas → Run workflow (main ág), ugyanazokkal az
+# adatokkal, amelyeket a Slack-bot küldene (a döntés a változatra szól: az artifact_sha a láda-ág feje, 40 karakter).
+# v0.3 javítás: a két indítás bemenetét egy külön "bemenet" job normalizálja, így a hívott workflow kifejezései
+# nem keverik a repository_dispatch és a workflow_dispatch kontextusát (emiatt utasította el a GitHub a kézi indítást).
 name: pipeline-jovahagyas
-run-name: "#${{ github.event.client_payload.jovahagyas.igeny || inputs.igeny }} · ${{ github.event.client_payload.jovahagyas.lepes || inputs.lepes }} → ${{ github.event.client_payload.jovahagyas.eredmeny || inputs.eredmeny }}"
+run-name: "#${{ github.event.client_payload.jovahagyas.igeny || github.event.inputs.igeny }} · ${{ github.event.client_payload.jovahagyas.lepes || github.event.inputs.lepes }} → ${{ github.event.client_payload.jovahagyas.eredmeny || github.event.inputs.eredmeny }}"
 on:
   repository_dispatch:
     types: [jovahagyas_megerkezett]
   workflow_dispatch:
     inputs:
       igeny:        { description: "Issue száma", required: true, type: string }
-      lepes:        { description: "Lépés", required: true, type: choice, options: [spec, atnezes] }
-      eredmeny:     { description: "Döntés", required: true, type: choice, options: [elfogad, visszadob, megjegyzes] }
+      lepes:        { description: "Lépés", required: true, type: choice, options: [spec, atnezes, kerdes] }
+      eredmeny:     { description: "Döntés (kerdes lépésnél: valasz)", required: true, type: choice, options: [elfogad, visszadob, megjegyzes, valasz] }
       artifact_sha: { description: "A jóváhagyott változat (a láda-ág feje, 40 karakter)", required: true, type: string }
-      megjegyzes:   { description: "Megjegyzés (adat)", required: false, type: string, default: "" }
+      megjegyzes:   { description: "Megjegyzés (adat; kerdes lépésnél: opcio:<id>)", required: false, type: string, default: "" }
 concurrency:
-  group: igeny-${{ github.event.client_payload.jovahagyas.igeny || inputs.igeny }}
+  group: igeny-${{ github.event.client_payload.jovahagyas.igeny || github.event.inputs.igeny }}
   cancel-in-progress: false
+permissions:
+  contents: read
 jobs:
+  bemenet:
+    runs-on: ubuntu-latest
+    outputs:
+      igeny: ${{ steps.b.outputs.igeny }}
+      lepes: ${{ steps.b.outputs.lepes }}
+      eredmeny: ${{ steps.b.outputs.eredmeny }}
+      artifact_sha: ${{ steps.b.outputs.artifact_sha }}
+      megjegyzes: ${{ steps.b.outputs.megjegyzes }}
+    steps:
+      - id: b
+        env:
+          ESEMENY: ${{ toJSON(github.event.client_payload.jovahagyas || github.event.inputs) }}
+        run: |
+          set -euo pipefail
+          for k in igeny lepes eredmeny artifact_sha; do echo "$k=$(jq -r --arg k "$k" '.[$k] // ""' <<< "$ESEMENY" | tr -d '\r\n')" >> "$GITHUB_OUTPUT"; done
+          { echo "megjegyzes<<MEGJ_VEGE"; jq -r '.megjegyzes // ""' <<< "$ESEMENY"; echo "MEGJ_VEGE"; } >> "$GITHUB_OUTPUT"
   pipeline:
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/jovahagyas-megerkezett.yml@v0.2
-    permissions: { contents: write, issues: write, pull-requests: write }
+    needs: bemenet
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/jovahagyas-megerkezett.yml@v0.3
+    permissions: { contents: write, issues: write, pull-requests: write, statuses: write, actions: read }
     with:
-      igeny: ${{ github.event.client_payload.jovahagyas.igeny || inputs.igeny }}
-      lepes: ${{ github.event.client_payload.jovahagyas.lepes || inputs.lepes }}
-      eredmeny: ${{ github.event.client_payload.jovahagyas.eredmeny || inputs.eredmeny }}
-      artifact_sha: ${{ github.event.client_payload.jovahagyas.artifact_sha || inputs.artifact_sha }}
-      megjegyzes: ${{ github.event.client_payload.jovahagyas.megjegyzes || inputs.megjegyzes }}
+      igeny: ${{ needs.bemenet.outputs.igeny }}
+      lepes: ${{ needs.bemenet.outputs.lepes }}
+      eredmeny: ${{ needs.bemenet.outputs.eredmeny }}
+      artifact_sha: ${{ needs.bemenet.outputs.artifact_sha }}
+      megjegyzes: ${{ needs.bemenet.outputs.megjegyzes }}
     secrets: inherit

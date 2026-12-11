@@ -21,7 +21,13 @@ ember által gyorsan átnézhető összefoglalóba írod, amely alapján a jóv�
 
 ## A kimenet formája (`lada/i<szám>/felderites.md`)
 
+Az első öt sorban, pontosan egyszer, gépi sorként (a pipeline determinisztikusan olvassa, a gyorsítósáv ebből dönt):
+`Besorolás: egyértelmű` vagy `Besorolás: bizonytalan`, és `Méret: kicsi`, `Méret: közepes` vagy `Méret: nagy`.
+Az „Érintett fájlok” lista minden sora `` - `<útvonal>` – <miért> `` alakú legyen (a védett-kapu ezt vizsgálja).
+
 ```markdown
+Besorolás: egyértelmű
+Méret: kicsi
 # Felderítés: I-<szám> – <rövid cím>
 
 ## Összefoglaló
@@ -42,3 +48,17 @@ ember által gyorsan átnézhető összefoglalóba írod, amely alapján a jóv�
 
 Ha a jóváhagyó megjegyzést adott, a kimenet elején egy „## Változás a megjegyzés alapján” rész röviden leírja,
 mit módosítottál az előző változathoz képest.
+
+## Strukturált visszakérdezés (nem kötelező)
+Ha egy döntés nélkül az igény nem valósítható meg jól, a `felderites.md` mellé írhatsz egy
+`lada/i<szám>/kerdes.json` fájlt: körönként legfeljebb 1 kérdés, 2–4 válaszlehetőség. A jóváhagyó Slacken gombbal
+választ, és a válasz megjegyzésként (ADAT) érkezik vissza hozzád. Ha nincs ilyen kérdés, ne hozd létre a fájlt.
+
+```json
+{ "verzio": 1,
+  "kerdes": "Melyik árnyalat legyen?",
+  "opciok": [ { "id": "a", "cimke": "Élénk zöld (#16a34a)", "kovetkezmeny": "…" },
+              { "id": "b", "cimke": "Világoszöld (#dcfce7)", "kovetkezmeny": "…" } ],
+  "alapertelmezett": "a" }
+```
+Szabályok: az `id` kisbetű/szám (`^[a-z0-9]+$`), a `cimke` legfeljebb 75 karakter, az `alapertelmezett` egy létező `id`.

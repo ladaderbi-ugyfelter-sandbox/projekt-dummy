@@ -9,6 +9,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   pipeline:
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/iranyito.yml@v0.2
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/iranyito.yml@v0.3
     permissions: { contents: read, issues: write }
     secrets: inherit                           # SLACK_BOT_TOKEN

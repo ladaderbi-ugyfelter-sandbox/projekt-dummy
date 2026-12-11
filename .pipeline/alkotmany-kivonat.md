@@ -18,6 +18,11 @@ Ez a kivonat minden ügynök szabályai fölött áll. Ütközésnél a feljebb 
 
 ## Működési alapszabályok
 - Az igény elfogadása, a spec elfogadása, az átvétel és a kiadás elrendelése mindig ember döntése; gép nem helyettesítheti.
+  - **Kivétel (v0.3, `tipus:hiba` gyorsítósáv):** a spec elfogadását a pipeline determinisztikusan megadhatja, ha egyszerre
+    teljesül: az igény `tipus:hiba`, a felderítés szerint `Besorolás: egyértelmű` és `Méret: kicsi`, nincs nyitott kérdés,
+    az érintett fájlok nem védett területek (`.pipeline/vedett-teruletek.yml`), és a prompt-injekciós kapu mindkét lépése
+    (gépi minták + külön biztonsági ellenőr) tiszta. Bármilyen gyanúnál emberi spec-jóváhagyás, erős találatnál `emberhez`.
+    A gyorsítósáv nem kerüli meg a teszteket, a független átnézést, a védett-kaput, az átvételt és a kiadás elrendelését.
 - Három ítélet van: **elfogad**, **visszadob**, **emberhez**. Bizonytalanság, időtúllépés vagy hiányzó bemenet soha nem elfogadás.
 - Aki ellenőriz, nem szerző: a kapuk és a bírák kódot nem írnak, nem olvasztanak be, egymás munkáját nem látják.
 - A fő ágra csak a merge queue visz kódot, és csak akkor, ha minden ellenőrzés zöld.

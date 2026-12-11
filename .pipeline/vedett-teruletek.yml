@@ -1,0 +1,27 @@
+# Projekt-repó: .pipeline/vedett-teruletek.yml – a védett területek gépi kapujának listája (v0.3).
+# Ládaderbi – Ügyféltér projekt pipeline. A vedett-kapu action (ladaderbi-pipeline) olvassa, AI nélkül:
+#   utvonalak: glob minták a változott fájlokra (git diff --name-only main...HEAD; ** = bármely mélység)
+#   tartalom:  reguláris kifejezések a src/ alatti hozzáadott/törölt sorokra (git diff -U0 main...HEAD -- src/)
+# Találat → kockazat:vedett címke, kézi mérnöki átnézés (JOVAHAGYO_VEDETT), automatikus beolvasztás nincs.
+# Hibás fájl → a kapu zárt irányba hibázik (vedett=true). A fájl a .pipeline/ alatt van: ügynök nem módosíthatja.
+verzio: 1
+kategoriak:
+  adatbazis-sema:
+    utvonalak: ["**/migrations/**", "**/*.sql", "src/store/**"]
+    tartalom: ["CREATE TABLE", "ALTER TABLE", "DROP TABLE"]
+  belepes-es-jogosultsag:
+    utvonalak: ["src/**/auth*", "src/**/jogosultsag*", "src/middleware/**"]
+    tartalom: ["passport", "jsonwebtoken", "bcrypt", "session", "authorization", "req\\.user"]
+  szemelyes-adat-torlese-exportja:
+    utvonalak: ["src/**/export*", "src/**/torles*", "src/**/anonim*"]
+    tartalom: ["DELETE FROM", "\\.destroy\\(", "anonimiz", "adatexport"]
+  licenckulcs:
+    utvonalak: ["**/licenc*", "**/license*"]
+    tartalom: ["licen[cs]"]
+  kulso-kapcsolatok:
+    utvonalak: ["package.json", "package-lock.json"]
+    tartalom: ["https?://", "WebSocket", "net\\.connect"]   # csak src/ sorokra; a relatív '/api/…' hívás nem találat
+  telepites:
+    utvonalak: [".github/**", "wrangler*", "Dockerfile*", "scripts/**", ".pipeline/smoke.yml"]
+  ugynok-utasitasok:
+    utvonalak: [".pipeline/agents/**", ".pipeline/alkotmany-kivonat.md", ".pipeline/model-routing.yml", ".pipeline/vedett-teruletek.yml", ".pipeline/injekcio-mintak.yml", ".cursor/**"]

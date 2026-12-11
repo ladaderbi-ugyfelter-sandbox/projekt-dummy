@@ -1,6 +1,6 @@
 # Vékony hívó: a Slack /igeny parancsából érkező repository_dispatch (igeny_beerkezett) indítja.
-# A pipeline logikája a verziózott pipeline-repóban van; az ladaderbi-ugyfelter-sandbox-t a scripts/beallit-org.sh írja át.
-# A repository_dispatch csak az alapértelmezett ágon lévő workflow-fájlt indítja.
+# A pipeline logikája a verziózott pipeline-repóban van (v0.3: kétutas belépés, injekció-kapu, kérdés, átadó jegyzet).
+# A repository_dispatch csak az alapértelmezett ágon lévő workflow-fájlt indítja. A régi (csak szam + fajl) payload is működik.
 name: pipeline-igeny
 run-name: "#${{ github.event.client_payload.igeny.szam }} · igény"
 on:
@@ -11,9 +11,13 @@ concurrency:                                   # egy igényre egyszerre egy ír�
   cancel-in-progress: false
 jobs:
   pipeline:
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/igeny-beerkezett.yml@v0.2   # verzióhoz (tag) kötve
-    permissions: { contents: write, issues: write }
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/igeny-beerkezett.yml@v0.3   # verzióhoz (tag) kötve
+    permissions: { contents: write, issues: write, statuses: write, actions: read }
     with:
       igeny: ${{ github.event.client_payload.igeny.szam }}
       igenyfajl: ${{ github.event.client_payload.igeny.fajl }}
+      tipus: ${{ github.event.client_payload.igeny.tipus || 'uj-funkcio' }}
+      kiadas: ${{ github.event.client_payload.igeny.kiadas || 'napi' }}
+      forras: ${{ github.event.client_payload.igeny.forras || 'slack' }}
+      forras_ref: ${{ github.event.client_payload.igeny.forras_ref || '' }}
     secrets: inherit                           # SLACK_BOT_TOKEN, CURSOR_API_KEY

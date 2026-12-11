@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Az összes allapot:* és var:* label létrehozása (vagy frissítése) a repón, egy paranccsal.
+# Az összes allapot:*, var:*, tipus:*, kockazat:*, kiadas:* és forras:* label létrehozása (vagy frissítése) a repón, egy paranccsal.
 # Használat: ./scripts/create-labels.sh [szervezet/repo]   (alapértelmezés: az aktuális könyvtár repója)
 # Előfeltétel: gh CLI, bejelentkezve, írási joggal a repóra.
 set -euo pipefail
@@ -29,5 +29,17 @@ label "var:spec"                  "F9D0C4" "Spec jóváhagyására vár"
 label "var:atnezes"               "F9D0C4" "Átnézés jóváhagyására vár"
 label "var:atvetel"               "F9D0C4" "Átvételre vár"
 label "var:kiadas"                "F9D0C4" "Kiadás elrendelésére vár"
+label "var:kerdes"                "F9D0C4" "v0.3: strukturált kérdés megválaszolására vár"
+label "allapot:kerdesre-var"      "FBCA04" "v0.3: a felderítő kérdést tett fel; a válaszig a folyamat áll"
 
-echo "Kész: az allapot:* és var:* labelek létrehozva."
+# v0.3: belépési út, kockázat, kiadási mód, forrás
+label "tipus:uj-funkcio"          "A2EEEF" "Belépési út: új funkció (alapértelmezés, spec-jóváhagyással)"
+label "tipus:hiba"                "D73A4A" "Belépési út: hibajavítás (gyorsítósáv, ha nem védett és az injekció-kapu tiszta)"
+label "kockazat:vedett"           "B60205" "A gépi kapu védett területet talált: kézi mérnöki átnézés, nincs automatikus merge"
+label "kiadas:azonnali"           "5319E7" "Azonnali élesítést kér (címke nélkül: napi kiadás; v0.4-től hat)"
+label "forras:slack"              "EDEDED" "Bemenet forrása: Slack"
+label "forras:tesztnaplo"         "EDEDED" "Bemenet forrása: közös tesztnapló"
+label "forras:jira"               "EDEDED" "Bemenet forrása: Jira"
+label "forras:github"             "EDEDED" "Bemenet forrása: GitHub"
+
+echo "Kész: a pipeline összes címkéje létrehozva."
