@@ -11,7 +11,7 @@ concurrency:                                   # egy igényre egyszerre egy ír�
   cancel-in-progress: false
 jobs:
   pipeline:
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/igeny-beerkezett.yml@v0.1   # verzióhoz (tag) kötve
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/igeny-beerkezett.yml@v0.2   # verzióhoz (tag) kötve
     permissions: { contents: write, issues: write }
     with:
       igeny: ${{ github.event.client_payload.igeny.szam }}

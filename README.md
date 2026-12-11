@@ -25,24 +25,25 @@ A rétegek, az API és a bővítés lépései: [`ARCHITECTURE.md`](ARCHITECTURE.
 | `test/keresek.test.js` | Logikai és HTTP-tesztek (`node:test` + `supertest`) |
 | `ARCHITECTURE.md` | Fejlesztői és ügynöki útmutató: rétegek, API, új végpont és felületi funkció hozzáadása |
 | `.github/workflows/ci.yml` | `npm ci` + `npm test` PR-on, merge queue-ban (`merge_group`) és a fő ágon |
-| `.github/workflows/pipeline-igeny.yml` | Vékony hívó: `igeny_beerkezett` → `ladaderbi-pipeline/igeny-beerkezett.yml@v0.1` |
-| `.github/workflows/pipeline-jovahagyas.yml` | Vékony hívó: `jovahagyas_megerkezett` → `ladaderbi-pipeline/jovahagyas-megerkezett.yml@v0.1` |
-| `.github/workflows/pipeline-iranyito.yml` | Ütemezett hívó (15 percenként) → `ladaderbi-pipeline/iranyito.yml@v0.1` |
+| `.github/workflows/pipeline-igeny.yml` | Vékony hívó: `igeny_beerkezett` → `ladaderbi-pipeline/igeny-beerkezett.yml@v0.2` |
+| `.github/workflows/pipeline-jovahagyas.yml` | Vékony hívó: `jovahagyas_megerkezett` → `ladaderbi-pipeline/jovahagyas-megerkezett.yml@v0.2` |
+| `.github/workflows/pipeline-iranyito.yml` | Ütemezett hívó (15 percenként) → `ladaderbi-pipeline/iranyito.yml@v0.2` |
 | `.pipeline/spec-kapu.sh` | Gépi spec-kapu: kötelező szakaszok, elfogadási feltételek, kitöltetlen helyek, ügyféladat-minták |
 | `.pipeline/model-routing.yml` | Modellszintek (Cursor CLI), szerepenkénti korlátok, felminősítés, eszkaláció |
 | `.pipeline/alkotmany-kivonat.md` | A nyolc rangsorolt elv és a működési alapszabályok (minden ügynök promptjának eleje) |
-| `.pipeline/agents/felderito.md` | A felderítő ügynök szabályfájlja |
+| `.pipeline/agents/felderito.md` | A felderítő ügynök szabályfájlja (1. fázis) |
+| `.pipeline/agents/fejleszto.md` | A fejlesztő ügynök szabályfájlja (2. fázis: `src/`, `public/`, `test/`, `npm test`, `lada/i<szám>/fejlesztes.md`) |
 | `igenyek/I-01.md` | Mintaigény (átmegy a spec-kapun) |
 | `scripts/create-labels.sh` | Az összes `allapot:*` és `var:*` label létrehozása |
 | `scripts/beallit-org.sh` | Az `ladaderbi-ugyfelter-sandbox` cseréje a kísérleti szervezet nevére |
 
 ## Beállítás a kísérleti szervezetben
 
-1. `./scripts/beallit-org.sh <szervezet>` (mindkét repóban), majd commit és push. A `ladaderbi-pipeline` repón: `git tag v0.1 && git push --tags`.
+1. `./scripts/beallit-org.sh <szervezet>` (mindkét repóban), majd commit és push. A `ladaderbi-pipeline` repón: `git tag v0.2 && git push --tags`.
 2. `./scripts/create-labels.sh <szervezet>/projekt-dummy`
 3. Repó-secretek: `CURSOR_API_KEY` (a kísérletben saját Cursor-fiók kulcsa; céges fiókra váltáskor csak ezt kell cserélni), `SLACK_BOT_TOKEN`.
-4. Repó-változók: `SLACK_CSATORNA` (C… azonosító, ahol a bot tag), `JOVAHAGYO_ALAP` (U… vagy C… azonosító), opcionálisan `JOVAHAGYO_SPEC`, `PIPELINE_VESZFEK` (`true` = minden áll), `EMLEKEZTETO_ORA` (alap: 4), `HATARIDO_ORA` (alap: 24).
-5. Settings → Actions → General: „Read and write permissions” a `GITHUB_TOKEN`-nek; a `ladaderbi-pipeline` repóban „Accessible from repositories in the organization” (Access).
+4. Repó-változók: `SLACK_CSATORNA` (C… azonosító, ahol a bot tag), `JOVAHAGYO_ALAP` (U… vagy C… azonosító), opcionálisan `JOVAHAGYO_SPEC`, `JOVAHAGYO_ATNEZES`, `PIPELINE_VESZFEK` (`true` = minden áll), `EMLEKEZTETO_ORA` (alap: 4), `HATARIDO_ORA` (alap: 24).
+5. Settings → Actions → General: „Read and write permissions” a `GITHUB_TOKEN`-nek és „Allow GitHub Actions to create and approve pull requests” (a 2. fázis PR-t nyit); a `ladaderbi-pipeline` repóban „Accessible from repositories in the organization” (Access).
 6. Ruleset a fő ágra: közvetlen push tiltva, kötelező `ci / npm test`, merge queue.
 
 ## Próba a Slack-bot nélkül (kézi dispatch)
