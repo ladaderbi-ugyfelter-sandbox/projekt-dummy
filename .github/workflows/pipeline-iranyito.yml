@@ -1,0 +1,14 @@
+# Vékony hívó: az Irányító negyedóránként (ütemezve) vagy kézzel indítható. AI nélkül fut.
+name: pipeline-iranyito
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: iranyito
+  cancel-in-progress: false
+jobs:
+  pipeline:
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/iranyito.yml@v0.1
+    permissions: { contents: read, issues: write }
+    secrets: inherit                           # SLACK_BOT_TOKEN

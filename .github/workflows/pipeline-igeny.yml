@@ -1,0 +1,19 @@
+# Vékony hívó: a Slack /igeny parancsából érkező repository_dispatch (igeny_beerkezett) indítja.
+# A pipeline logikája a verziózott pipeline-repóban van; az ladaderbi-ugyfelter-sandbox-t a scripts/beallit-org.sh írja át.
+# A repository_dispatch csak az alapértelmezett ágon lévő workflow-fájlt indítja.
+name: pipeline-igeny
+run-name: "#${{ github.event.client_payload.igeny.szam }} · igény"
+on:
+  repository_dispatch:
+    types: [igeny_beerkezett]
+concurrency:                                   # egy igényre egyszerre egy írási út
+  group: igeny-${{ github.event.client_payload.igeny.szam }}
+  cancel-in-progress: false
+jobs:
+  pipeline:
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/igeny-beerkezett.yml@v0.1   # verzióhoz (tag) kötve
+    permissions: { contents: write, issues: write }
+    with:
+      igeny: ${{ github.event.client_payload.igeny.szam }}
+      igenyfajl: ${{ github.event.client_payload.igeny.fajl }}
+    secrets: inherit                           # SLACK_BOT_TOKEN, CURSOR_API_KEY

@@ -1,0 +1,143 @@
+# Projekt-repó: .pipeline/model-routing.yml – modellválasztás és költségkorlátok.
+# Ládaderbi – Ügyféltér projekt pipeline, kísérleti MVP (futtató: Cursor CLI).
+#
+# Ki dönt? NEM egy AI. Az agent-run.yml "Modell és korlátok" lépése ezt a fájlt olvassa (yq),
+# és determinisztikusan számolja ki: szerep alapértelmezése → felminősítés (bonyolultság, kockázat)
+# → eszkaláció (hányadik kör) → kemény korlátok. Ugyanaz a bemenet mindig ugyanazt a modellt adja.
+# A fájl a .pipeline/ alatt van, ezért módosításához CODEOWNERS-jóváhagyás kell.
+# A DRED sora tájékoztató: a bíró a saját repójában (ladaderbi-ugyfelter-sandbox/ladaderbi-biro) ugyanilyen fájlt használ.
+
+verzio: 1
+
+# Futtató: cursor = Cursor CLI headless (agent --print), hitelesítés a CURSOR_API_KEY secrettel.
+# Céges fiókra váltás: csak a CURSOR_API_KEY secret értéke cserélődik. Visszaállítás Claude Code Action-re:
+# futtato: claude, a szintek model mezője haiku / sonnet / opus, és az agent-run.yml fejlécében leírt lépéscsere.
+futtato: cursor
+
+# 1. réteg – ami nem igényel AI-t, az szkript marad: ezek a lépések SOHA nem hívnak modellt.
+ai_nelkuli_lepesek:
+  - spec-kapu            # .pipeline/spec-kapu.sh
+  - teszt-lakat          # hash-ellenőrzés
+  - lint
+  - ci
+  - utvonal-ellenorzes   # agent-run: csak a megengedett útvonalra írhatott-e
+  - allapotvaltas        # actions/allapot
+  - jovahagyaskeres      # actions/kerj-jovahagyast (Block Kit üzenet sablonból)
+  - iranyito             # emlékeztető, határidő
+  - stop-veszfek
+
+# 2. réteg (a) – modellszintek. A "model" a Cursor CLI --model értéke.
+# A pontos azonosítókat a fiókhoz az `agent --list-models` (vagy `agent models`) adja; az agent-run.yml futás előtt
+# ellenőrzi, hogy a kiválasztott modell elérhető-e, és ha nem, a listával együtt megáll.
+# Éleshez rögzített, teljes modellazonosítót írj, hogy egy új modellverzió ne változtassa meg csendben a költséget.
+szintek:
+  fast:                  # olcsó, gyors – szűrés, összefoglaló, egyszerű felderítés (a kísérletben a Cursor "auto" választása)
+    model: auto
+    sorrend: 1
+  standard:              # Sonnet-szint: a munka nagy része – tervezés, tesztírás, kódolás, Őr
+    model: claude-sonnet-5
+    sorrend: 2
+  strong:                # Opus-szint: drága – csak felminősítésre, eszkalációra és a bírónak
+    model: claude-opus-4-8
+    sorrend: 3
+
+# 2. réteg (b) + 4. réteg – szerepenkénti alapértelmezések és kemény korlátok.
+#   szint:            induló modellszint
+#   max_szint:        ennél feljebb a szerep sosem léphet (felminősítés és eszkaláció sem)
+#   api_kulcs:        a hívó workflow ezt a secretet adja át. A kísérletben minden szerep a CURSOR_API_KEY-t
+#                     használja; később szerepenként külön kulcs (külön fiók / költési limit) adható.
+#   timeout_minutes:  KEMÉNY korlát a Cursor CLI-nél is (a futtató lépés timeout-minutes értéke + timeout parancs)
+#   max_turns:        a Claude-futtatónál --max-turns; a Cursor CLI-nek nincs ilyen kapcsolója (tájékoztató)
+#   max_budget_usd:   a Claude-futtatónál --max-budget-usd; Cursornál a havi plafont a fiók költési limitje adja
+szerepek:
+  felderito:
+    szint: fast
+    max_szint: standard
+    api_kulcs: CURSOR_API_KEY
+    max_turns: 15
+    timeout_minutes: 15
+    max_budget_usd: 0.50   # MVP: ez az egyetlen bekötött szerep
+  tervezo:
+    szint: standard
+    max_szint: strong
+    api_kulcs: CURSOR_API_KEY
+    max_turns: 25
+    timeout_minutes: 20
+    max_budget_usd: 2.00
+  or-terv-kapu:
+    szint: standard
+    max_szint: strong
+    api_kulcs: CURSOR_API_KEY
+    max_turns: 10
+    timeout_minutes: 10
+    max_budget_usd: 1.00
+  tesztelo:
+    szint: standard
+    max_szint: strong
+    api_kulcs: CURSOR_API_KEY
+    max_turns: 30
+    timeout_minutes: 25
+    max_budget_usd: 3.00
+  fejleszto:
+    szint: standard
+    max_szint: strong
+    api_kulcs: CURSOR_API_KEY
+    max_turns: 40
+    timeout_minutes: 40
+    max_budget_usd: 5.00
+  or-pr-kapu:
+    szint: standard
+    max_szint: strong
+    api_kulcs: CURSOR_API_KEY
+    max_turns: 10
+    timeout_minutes: 10
+    max_budget_usd: 1.50
+  dred:                  # bírói repó; eszköz nélküli, egyetlen modellhívás
+    szint: strong
+    max_szint: strong
+    api_kulcs: DRED_CURSOR_API_KEY     # a bírói repó saját kulcsa
+    max_turns: 1
+    timeout_minutes: 10
+    max_budget_usd: 2.00
+
+# 2. réteg (c) – felminősítés bonyolultság és kockázat szerint: ha BÁRMELYIK feltétel teljesül, a szerep
+# egy szinttel feljebb indul (legfeljebb a max_szint-ig). A mérés forrása:
+#   - a láda-ág diffje az alapértelmezett ághoz képest (git diff --numstat),
+#   - ha még nincs kód: a tervező által írt lada/i<szám>/erintett-fajlok.txt.
+felminosites:
+  erintett_fajlok_min: 15        # ennyi vagy több érintett fájl
+  diff_sorok_min: 600            # hozzáadott + törölt sorok összesen
+  kritikus_utvonalak:            # bármelyik érintése felminősít (glob)
+    - "src/auth/**"
+    - "src/jogosultsag/**"
+    - "src/fizetes/**"
+    - "src/szemelyes-adat/**"
+    - "db/migraciok/**"
+    - ".github/**"
+    - ".pipeline/**"
+  # Ezekre a szerepekre nem vonatkozik (a felderítő olcsó maradjon; a DRED amúgy is strong)
+  kivetel_szerepek: [felderito, dred]
+
+# 3. réteg – eszkaláció és megállás. A hívó a "kor" inputban adja át, hányadik próbálkozás ez
+# (1 = első futás). Sikertelen kör: piros tesztek, az Őr visszadobta, vagy a futás korlátba ütközött.
+eszkalacio:
+  sikertelen_kor_szintenkent: 2  # ennyi sikertelen kör után lép egy szinttel feljebb
+  max_kor_osszesen: 4            # utána nincs több AI-futás
+  kimerules_utan: emberhez       # allapot:emberhez – a láda áll, nem éget tovább tokent
+  korlatba_utkozes: sikertelen_kor  # --max-turns / --max-budget-usd / időtúllépés sikertelen körnek számít
+
+# 4. réteg (folyt.) – kontextus: kevesebb bemeneti token = kisebb költség.
+kontextus:
+  prompt_cache: true             # a változatlan szabályfájlok mindig ugyanabban a sorrendben, a prompt ELEJÉN
+                                 # (stabil előtag, amelyet a modell-API cache-elhet)
+  allando_elotag:                # a prompt állandó része, ebben a sorrendben (agent-run.yml: "Prompt" lépés)
+    - .pipeline/alkotmany-kivonat.md
+    - ".pipeline/agents/{szerep}.md"
+                                 # a hívó a "szabalyfajlok" inputtal további fájlokat fűzhet utánuk (pl. keret)
+  valtozo_resz_utana: true       # igény, issue, megjegyzés csak az állandó előtag UTÁN jön
+  csak_lada_mappa: true          # az ügynök az igényfájlt és a lada/i<szám>/ mappát kapja, nem az egész repót
+  eszkozok_szukitese: true       # a szerep eszközlistája (agent-run "eszkozok" input → .cursor/cli.json) a minimum
+  max_igeny_karakter: 20000      # ennél hosszabb igényfájlnál a spec-kapu megállít
+
+# Mérés: minden futás összegzője (GITHUB_STEP_SUMMARY) kiírja a modellt, a kört, az időtartamot és a választ;
+# a futásnapló artifactként 30 napig megmarad. A havi költséget a Cursor-fiók használati kimutatása adja.

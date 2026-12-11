@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="hu">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ládaderbi – Ügyféltér projekt</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="fejlec">
+    <a class="logo" href="#udvozlo">📦 Ládaderbi</a>
+    <nav class="menu" aria-label="Fő navigáció">
+      <a href="#udvozlo" data-nezet="udvozlo">Üdvözlő lap</a>
+      <a href="#keresek" data-nezet="keresek">Kéréskezelő</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Üdvözlő lap: ez a kezdőképernyő (/) -->
+    <section id="udvozlo-lap" class="nezet" data-nezet="udvozlo" aria-labelledby="udvozlo-cim">
+      <div class="hero">
+        <p class="hero-felirat">Üdvözlő lap</p>
+        <h1 id="udvozlo-cim">Üdvözöljük a Ládaderbi – Ügyféltér projektben!</h1>
+        <p class="hero-bevezeto">
+          Ez a kísérleti alkalmazás az ügyféltér kéréskezelését mutatja be. Itt próbáljuk ki,
+          hogyan jut el egy igény a Slackből a GitHubon át a kész, tesztelt funkcióig.
+        </p>
+        <div class="hero-sor">
+          <a class="gomb gomb-fo" href="#keresek">Tovább a Kéréskezelőhöz →</a>
+          <span id="egeszseg" class="jelveny jelveny-var" role="status">Állapot ellenőrzése…</span>
+        </div>
+      </div>
+      <div class="kartyak">
+        <article class="kartya"><h2>📝 Kérés beadása</h2><p>Új ügyféli kérés rögzítése néhány másodperc alatt.</p></article>
+        <article class="kartya"><h2>🔄 Állapotkövetés</h2><p>Beadva → Folyamatban → Lezárva, egy kattintással.</p></article>
+        <article class="kartya"><h2>🤖 Pipeline-próba</h2><p>Az új funkciókat igényként kéri a csapat, a pipeline készíti el.</p></article>
+      </div>
+    </section>
+
+    <!-- Kéréskezelő nézet -->
+    <section id="keresek-lap" class="nezet" data-nezet="keresek" aria-labelledby="keresek-cim" hidden>
+      <h1 id="keresek-cim">Kéréskezelő</h1>
+
+      <form id="uj-keres" class="kartya urlap" autocomplete="off">
+        <h2>Új kérés</h2>
+        <label>Cím <input name="cim" required maxlength="120" placeholder="Pl. Számla másolatának kérése"></label>
+        <label>Leírás <textarea name="leiras" rows="2" maxlength="1000" placeholder="Rövid leírás (nem kötelező)"></textarea></label>
+        <button class="gomb gomb-fo" type="submit">Kérés beadása</button>
+        <p id="urlap-uzenet" class="uzenet" role="alert"></p>
+      </form>
+
+      <div class="lista-fejlec">
+        <h2>Kérések</h2>
+        <span id="darab" class="halvany"></span>
+      </div>
+      <ul id="lista" class="lista" aria-live="polite"></ul>
+    </section>
+  </main>
+
+  <footer class="lablec">Ládaderbi – Ügyféltér projekt · kísérleti alkalmazás · csak szintetikus adat</footer>
+</body>
+</html>

@@ -1,0 +1,69 @@
+/* Ládaderbi – Ügyféltér projekt: egyszerű, reszponzív stílus, külső függőség nélkül. */
+:root {
+  --hatter: #f5f7fb; --felulet: #fff; --szoveg: #1f2937; --halvany: #6b7280;
+  --fo: #2563eb; --fo-sotet: #1d4ed8; --keret: #e5e7eb; --kerekites: 12px;
+  --beadva: #3b82f6; --folyamatban: #f59e0b; --lezarva: #10b981; --hiba: #dc2626;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--hatter); color: var(--szoveg); line-height: 1.5; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+h1, h2 { line-height: 1.2; }
+
+.fejlec { display: flex; justify-content: space-between; align-items: center; padding: 12px 24px; background: var(--felulet); border-bottom: 1px solid var(--keret); position: sticky; top: 0; z-index: 1; }
+.logo { font-weight: 700; color: var(--szoveg); text-decoration: none; font-size: 1.1rem; }
+.menu a { margin-left: 16px; color: var(--halvany); text-decoration: none; font-weight: 500; }
+.menu a.aktiv { color: var(--fo); border-bottom: 2px solid var(--fo); }
+
+.hero { background: linear-gradient(135deg, #1e3a8a, #2563eb); color: #fff; border-radius: var(--kerekites); padding: 48px 32px; }
+.hero h1 { font-size: clamp(1.6rem, 4vw, 2.4rem); margin: 4px 0 12px; }
+.hero-felirat { text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; opacity: .8; margin: 0; }
+.hero-bevezeto { max-width: 640px; opacity: .95; }
+.hero-sor { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 24px; }
+.hero .gomb-fo { background: #fff; color: var(--fo-sotet); }
+
+.kartyak { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-top: 24px; }
+.kartya { background: var(--felulet); border: 1px solid var(--keret); border-radius: var(--kerekites); padding: 20px; }
+.kartya h2 { font-size: 1.05rem; margin: 0 0 8px; }
+.kartya p { margin: 0; color: var(--halvany); }
+
+.gomb { display: inline-block; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.gomb-fo { background: var(--fo); color: #fff; }
+.gomb-fo:hover { filter: brightness(1.08); }
+.gomb-kis { padding: 6px 12px; font-size: .9rem; background: var(--hatter); border: 1px solid var(--keret); color: var(--szoveg); }
+
+.jelveny { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
+.jelveny-var { background: rgba(255,255,255,.2); color: #fff; }
+.jelveny-ok { background: #d1fae5; color: #065f46; }
+.jelveny-hiba { background: #fee2e2; color: #991b1b; }
+
+.urlap { display: grid; gap: 12px; margin-bottom: 24px; }
+.urlap h2 { margin: 0; }
+.urlap label { display: grid; gap: 4px; font-weight: 500; }
+.urlap input, .urlap textarea { font: inherit; padding: 8px 10px; border: 1px solid var(--keret); border-radius: 8px; }
+.urlap button { justify-self: start; }
+.uzenet { margin: 0; min-height: 1.5em; color: var(--hiba); }
+
+.lista-fejlec { display: flex; align-items: baseline; gap: 12px; }
+.halvany { color: var(--halvany); }
+.lista { list-style: none; padding: 0; display: grid; gap: 12px; }
+.tetel { display: flex; justify-content: space-between; gap: 16px; align-items: center; background: var(--felulet); border: 1px solid var(--keret); border-left: 4px solid var(--keret); border-radius: var(--kerekites); padding: 14px 16px; }
+.tetel[data-allapot="beadva"] { border-left-color: var(--beadva); }
+.tetel[data-allapot="folyamatban"] { border-left-color: var(--folyamatban); }
+.tetel[data-allapot="lezarva"] { border-left-color: var(--lezarva); }
+.tetel h3 { margin: 0 0 4px; font-size: 1rem; }
+.tetel p { margin: 0; color: var(--halvany); font-size: .9rem; }
+.tetel-jobb { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; flex-shrink: 0; }
+.allapot { font-size: .8rem; font-weight: 600; padding: 2px 10px; border-radius: 999px; color: #fff; }
+.allapot-beadva { background: var(--beadva); }
+.allapot-folyamatban { background: var(--folyamatban); }
+.allapot-lezarva { background: var(--lezarva); }
+
+.lablec { text-align: center; color: var(--halvany); font-size: .85rem; padding: 24px; }
+
+@media (max-width: 600px) {
+  .fejlec { flex-direction: column; gap: 8px; }
+  .menu a { margin: 0 8px; }
+  .hero { padding: 32px 20px; }
+  .tetel { flex-direction: column; align-items: flex-start; }
+  .tetel-jobb { align-items: flex-start; flex-direction: row; }
+}

@@ -1,0 +1,20 @@
+# Vékony hívó: a Slack-gombokból érkező repository_dispatch (jovahagyas_megerkezett) indítja.
+name: pipeline-jovahagyas
+run-name: "#${{ github.event.client_payload.jovahagyas.igeny }} · ${{ github.event.client_payload.jovahagyas.lepes }} → ${{ github.event.client_payload.jovahagyas.eredmeny }}"
+on:
+  repository_dispatch:
+    types: [jovahagyas_megerkezett]
+concurrency:
+  group: igeny-${{ github.event.client_payload.jovahagyas.igeny }}
+  cancel-in-progress: false
+jobs:
+  pipeline:
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/jovahagyas-megerkezett.yml@v0.1
+    permissions: { contents: write, issues: write }
+    with:
+      igeny: ${{ github.event.client_payload.jovahagyas.igeny }}
+      lepes: ${{ github.event.client_payload.jovahagyas.lepes }}
+      eredmeny: ${{ github.event.client_payload.jovahagyas.eredmeny }}
+      artifact_sha: ${{ github.event.client_payload.jovahagyas.artifact_sha }}
+      megjegyzes: ${{ github.event.client_payload.jovahagyas.megjegyzes }}
+    secrets: inherit

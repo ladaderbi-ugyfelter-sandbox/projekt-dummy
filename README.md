@@ -1,0 +1,66 @@
+# projekt-dummy
+
+A **Ládaderbi – Ügyféltér projekt** pipeline-jának kísérleti projekt-repója (MVP: 0. és 1. fázis).
+Egy pici, böngészőben futó Express webalkalmazás (**Üdvözlő lap** + **Kéréskezelő**), amelyen a pipeline lánca élőben kipróbálható:
+Slack `/igeny` → GitHub issue + `repository_dispatch` → gépi spec-kapu → felderítő ügynök (Cursor CLI)
+→ jóváhagyáskérés Slacken → Slack-gomb → `repository_dispatch` → következő lépés.
+Ha a pipeline bevált, ennek a helyére az éles projekt-repó kerül; a `.pipeline/` mappa és a vékony hívók átvihetők.
+
+## Indítás
+
+```bash
+npm ci        # függőségek (Express 5, supertest)
+npm start     # http://localhost:3000 – a kezdőképernyő az Üdvözlő lap
+npm test      # összes teszt
+```
+
+A rétegek, az API és a bővítés lépései: [`ARCHITECTURE.md`](ARCHITECTURE.md).
+
+## Felépítés
+
+| Útvonal | Mi ez |
+|---|---|
+| `src/` | Express alkalmazás rétegekben: `app.js`, `server.js`, `routes/`, `services/`, `store/` |
+| `public/` | Böngészős felület: Üdvözlő lap (kezdőképernyő) és Kéréskezelő |
+| `test/keresek.test.js` | Logikai és HTTP-tesztek (`node:test` + `supertest`) |
+| `ARCHITECTURE.md` | Fejlesztői és ügynöki útmutató: rétegek, API, új végpont és felületi funkció hozzáadása |
+| `.github/workflows/ci.yml` | `npm ci` + `npm test` PR-on, merge queue-ban (`merge_group`) és a fő ágon |
+| `.github/workflows/pipeline-igeny.yml` | Vékony hívó: `igeny_beerkezett` → `ladaderbi-pipeline/igeny-beerkezett.yml@v0.1` |
+| `.github/workflows/pipeline-jovahagyas.yml` | Vékony hívó: `jovahagyas_megerkezett` → `ladaderbi-pipeline/jovahagyas-megerkezett.yml@v0.1` |
+| `.github/workflows/pipeline-iranyito.yml` | Ütemezett hívó (15 percenként) → `ladaderbi-pipeline/iranyito.yml@v0.1` |
+| `.pipeline/spec-kapu.sh` | Gépi spec-kapu: kötelező szakaszok, elfogadási feltételek, kitöltetlen helyek, ügyféladat-minták |
+| `.pipeline/model-routing.yml` | Modellszintek (Cursor CLI), szerepenkénti korlátok, felminősítés, eszkaláció |
+| `.pipeline/alkotmany-kivonat.md` | A nyolc rangsorolt elv és a működési alapszabályok (minden ügynök promptjának eleje) |
+| `.pipeline/agents/felderito.md` | A felderítő ügynök szabályfájlja |
+| `igenyek/I-01.md` | Mintaigény (átmegy a spec-kapun) |
+| `scripts/create-labels.sh` | Az összes `allapot:*` és `var:*` label létrehozása |
+| `scripts/beallit-org.sh` | Az `ladaderbi-ugyfelter-sandbox` cseréje a kísérleti szervezet nevére |
+
+## Beállítás a kísérleti szervezetben
+
+1. `./scripts/beallit-org.sh <szervezet>` (mindkét repóban), majd commit és push. A `ladaderbi-pipeline` repón: `git tag v0.1 && git push --tags`.
+2. `./scripts/create-labels.sh <szervezet>/projekt-dummy`
+3. Repó-secretek: `CURSOR_API_KEY` (a kísérletben saját Cursor-fiók kulcsa; céges fiókra váltáskor csak ezt kell cserélni), `SLACK_BOT_TOKEN`.
+4. Repó-változók: `SLACK_CSATORNA` (C… azonosító, ahol a bot tag), `JOVAHAGYO_ALAP` (U… vagy C… azonosító), opcionálisan `JOVAHAGYO_SPEC`, `PIPELINE_VESZFEK` (`true` = minden áll), `EMLEKEZTETO_ORA` (alap: 4), `HATARIDO_ORA` (alap: 24).
+5. Settings → Actions → General: „Read and write permissions” a `GITHUB_TOKEN`-nek; a `ladaderbi-pipeline` repóban „Accessible from repositories in the organization” (Access).
+6. Ruleset a fő ágra: közvetlen push tiltva, kötelező `ci / npm test`, merge queue.
+
+## Próba a Slack-bot nélkül (kézi dispatch)
+
+A jóváhagyáskérő üzenethez a `SLACK_BOT_TOKEN` ekkor is kell; csak a bot (Socket Mode) indítása marad el.
+
+```bash
+R=<szervezet>/projekt-dummy
+# 1) issue a mintaigényhez (a bot is így hozza létre)
+n=$(gh issue create --repo "$R" --title "I-01 állapotszámláló" \
+      --body 'Igényfájl: `igenyek/I-01.md`' --label allapot:beadva | grep -oE '[0-9]+$')
+# 2) a pipeline indítása (a Slack-bot is pontosan ezt küldi)
+gh api "repos/$R/dispatches" -f event_type=igeny_beerkezett \
+  -f "client_payload[igeny][szam]=$n" -f 'client_payload[igeny][fajl]=igenyek/I-01.md'
+# 3) jóváhagyás kézzel (a Slack-gomb helyett); az SHA a "Jóváhagyás kérve" kommentben van
+gh api "repos/$R/dispatches" -f event_type=jovahagyas_megerkezett \
+  -f "client_payload[jovahagyas][igeny]=$n" -f 'client_payload[jovahagyas][lepes]=spec' \
+  -f 'client_payload[jovahagyas][eredmeny]=elfogad' -f 'client_payload[jovahagyas][artifact_sha]=<sha>'
+```
+
+Helyi ellenőrzés: `npm ci && npm test` és `.pipeline/spec-kapu.sh igenyek/I-01.md`.
