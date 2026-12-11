@@ -2,7 +2,7 @@
   "name": "projekt-dummy",
   "version": "0.1.0",
   "private": true,
-  "description": "Ládaderbi – Ügyféltér projekt: kísérleti Express webalkalmazás (Üdvözlő lap + Kéréskezelő) a pipeline kipróbálásához",
+  "description": "Ládaderbi – Ügyféltér projekt: kísérleti Express webalkalmazás (Üdvözlő lap + kéréskezelő API) a pipeline kipróbálásához",
   "main": "src/app.js",
   "scripts": {
     "start": "node src/server.js",

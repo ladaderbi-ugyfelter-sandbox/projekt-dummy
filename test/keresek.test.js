@@ -135,9 +135,11 @@ describe('Böngészős felület', () => {
     assert.match(res.text, /<html lang="hu">/);
     assert.match(res.text, /id="udvozlo-lap"/);
     assert.match(res.text, /Üdvözöljük a Ládaderbi – Ügyféltér projektben!/);
-    assert.match(res.text, /href="#keresek"/);
-    // A Kéréskezelő nézet alapból rejtett, az Üdvözlő lap nem.
-    assert.match(res.text, /id="keresek-lap"[^>]*hidden/);
+    assert.match(res.text, /<nav class="menu"[^>]*>\s*<a href="#udvozlo"[^>]*>Üdvözlő lap<\/a>\s*<\/nav>/);
+    // Csak az Üdvözlő lap látszik: nincs Kéréskezelő menüpont, gomb vagy nézet.
+    assert.doesNotMatch(res.text, /Kéréskezelő/);
+    assert.doesNotMatch(res.text, /href="#keresek"/);
+    assert.doesNotMatch(res.text, /id="keresek-lap"/);
     assert.doesNotMatch(res.text, /id="udvozlo-lap"[^>]*hidden/);
   });
 
@@ -145,7 +147,7 @@ describe('Böngészős felület', () => {
     await request(app).get('/styles.css').expect(200).expect('Content-Type', /css/);
     const js = await request(app).get('/app.js').expect(200).expect('Content-Type', /javascript/);
     assert.match(js.text, /\/api\/health/);
-    assert.match(js.text, /\/api\/keresek/);
+    assert.doesNotMatch(js.text, /\/api\/keresek/);
   });
 
   test('GET /styles.css → piros az oldal háttere', async () => {

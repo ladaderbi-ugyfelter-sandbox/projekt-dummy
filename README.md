@@ -1,7 +1,7 @@
 # projekt-dummy
 
 A **Ládaderbi – Ügyféltér projekt** pipeline-jának kísérleti projekt-repója (MVP: 0. és 1. fázis).
-Egy pici, böngészőben futó Express webalkalmazás (**Üdvözlő lap** + **Kéréskezelő**), amelyen a pipeline lánca élőben kipróbálható:
+Egy pici, böngészőben futó Express webalkalmazás (**Üdvözlő lap** a felületen, kéréskezelő JSON API a háttérben), amelyen a pipeline lánca élőben kipróbálható:
 Slack `/igeny` → GitHub issue + `repository_dispatch` → gépi spec-kapu → felderítő ügynök (Cursor CLI)
 → jóváhagyáskérés Slacken → Slack-gomb → `repository_dispatch` → következő lépés.
 Ha a pipeline bevált, ennek a helyére az éles projekt-repó kerül; a `.pipeline/` mappa és a vékony hívók átvihetők.
@@ -21,7 +21,7 @@ A rétegek, az API és a bővítés lépései: [`ARCHITECTURE.md`](ARCHITECTURE.
 | Útvonal | Mi ez |
 |---|---|
 | `src/` | Express alkalmazás rétegekben: `app.js`, `server.js`, `routes/`, `services/`, `store/` |
-| `public/` | Böngészős felület: Üdvözlő lap (kezdőképernyő) és Kéréskezelő |
+| `public/` | Böngészős felület: csak az Üdvözlő lap (kezdőképernyő) |
 | `test/keresek.test.js` | Logikai és HTTP-tesztek (`node:test` + `supertest`) |
 | `ARCHITECTURE.md` | Fejlesztői és ügynöki útmutató: rétegek, API, új végpont és felületi funkció hozzáadása |
 | `.github/workflows/ci.yml` | `npm ci` + `npm test` PR-on, merge queue-ban (`merge_group`) és a fő ágon |
