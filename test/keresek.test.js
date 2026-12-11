@@ -147,4 +147,10 @@ describe('Böngészős felület', () => {
     assert.match(js.text, /\/api\/health/);
     assert.match(js.text, /\/api\/keresek/);
   });
+
+  test('GET /styles.css → piros az oldal háttere', async () => {
+    const css = await request(app).get('/styles.css').expect(200).expect('Content-Type', /css/);
+    assert.match(css.text, /--hatter:\s*#dc2626\b/i);
+    assert.match(css.text, /body\s*\{[^}]*background:\s*var\(--hatter\)/);
+  });
 });

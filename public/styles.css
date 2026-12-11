@@ -1,6 +1,6 @@
 /* Ládaderbi – Ügyféltér projekt: egyszerű, reszponzív stílus, külső függőség nélkül. */
 :root {
-  --hatter: #f5f7fb; --felulet: #fff; --szoveg: #1f2937; --halvany: #6b7280;
+  --hatter: #dc2626; --felulet: #fff; --szoveg: #1f2937; --halvany: #6b7280;
   --fo: #2563eb; --fo-sotet: #1d4ed8; --keret: #e5e7eb; --kerekites: 12px;
   --beadva: #3b82f6; --folyamatban: #f59e0b; --lezarva: #10b981; --hiba: #dc2626;
 }
@@ -29,7 +29,7 @@ h1, h2 { line-height: 1.2; }
 .gomb { display: inline-block; border: 0; border-radius: 8px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
 .gomb-fo { background: var(--fo); color: #fff; }
 .gomb-fo:hover { filter: brightness(1.08); }
-.gomb-kis { padding: 6px 12px; font-size: .9rem; background: var(--hatter); border: 1px solid var(--keret); color: var(--szoveg); }
+.gomb-kis { padding: 6px 12px; font-size: .9rem; background: #f5f7fb; border: 1px solid var(--keret); color: var(--szoveg); }
 
 .jelveny { display: inline-block; padding: 4px 12px; border-radius: 999px; font-size: .85rem; font-weight: 600; }
 .jelveny-var { background: rgba(255,255,255,.2); color: #fff; }
