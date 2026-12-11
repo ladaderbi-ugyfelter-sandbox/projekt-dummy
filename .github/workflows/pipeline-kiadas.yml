@@ -1,0 +1,64 @@
+# Vékony hívó (v0.4): éles kiadás. A logika a pipeline-repó kiadas.yml-jében van; globális `kiadas` concurrency-csoport.
+# (1) napi ütemezés: KIADAS_NAPI_IDO (alap 07:30, Europe/Budapest). A GitHub cron UTC-ben fut: 05:30 UTC = 07:30 nyári
+#     időben (CEST), 06:30 UTC = 07:30 téli időben (CET); a pipeline ±20 perces ablakkal kiválasztja az érvényeset.
+# (2) repository_dispatch kiadas_inditas: Slack /kiadas azonnal, vagy az átvétel „Elfogad + azonnali élesítés” gombja.
+# (3) kézi indítás: Actions → pipeline-kiadas → Run workflow (mod, opcionális igény vagy SHA).
+# Az éles Worker címe: ELES_URL repó-változó, ennek hiányában az alapérték (futásidejű cím, ezért szerepel itt).
+name: pipeline-kiadas
+run-name: "kiadás · ${{ github.event_name == 'schedule' && 'napi (ütemezett)' || github.event.client_payload.kiadas.mod || github.event.inputs.mod || 'napi' }}"
+on:
+  schedule:
+    - cron: "30 5 * * *"                       # 07:30 CEST (nyári idő)
+    - cron: "30 6 * * *"                       # 07:30 CET (téli idő)
+  repository_dispatch:
+    types: [kiadas_inditas, kiadas_inditasa]
+  workflow_dispatch:
+    inputs:
+      mod:   { description: "Kiadási mód", required: true, type: choice, options: [napi, azonnali], default: azonnali }
+      igeny: { description: "Legfeljebb eddig az igényig (üresen: minden átvett)", required: false, type: string, default: "" }
+      sha:   { description: "Pontosan ez a main-commit (haladó; üresen: a legmagasabb átvett)", required: false, type: string, default: "" }
+concurrency:
+  group: kiadas
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  bemenet:
+    runs-on: ubuntu-latest
+    outputs:
+      mod: ${{ steps.b.outputs.mod }}
+      igeny: ${{ steps.b.outputs.igeny }}
+      sha: ${{ steps.b.outputs.sha }}
+      kero: ${{ steps.b.outputs.kero }}
+      forras: ${{ steps.b.outputs.forras }}
+      utemezett: ${{ steps.b.outputs.utemezett }}
+    steps:
+      - id: b
+        env:
+          ESEMENY: ${{ toJSON(github.event.client_payload.kiadas || github.event.inputs || fromJSON('{}')) }}
+          ESEMENY_NEV: ${{ github.event_name }}
+          AKTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          mod=$(jq -r '.mod // "napi"' <<< "$ESEMENY"); [[ "$mod" =~ ^(napi|azonnali)$ ]] || mod=napi
+          igeny=$(jq -r '.igeny // ""' <<< "$ESEMENY" | tr -dc '0-9'); sha=$(jq -r '.sha // ""' <<< "$ESEMENY" | tr -dc '0-9a-f')
+          kero=$(jq -r '.kero // ""' <<< "$ESEMENY" | tr -dc 'A-Za-z0-9_-'); forras=$(jq -r '.forras // ""' <<< "$ESEMENY" | sed 's/[^a-z]//g')
+          utemezett=false
+          case "$ESEMENY_NEV" in
+            schedule) mod=napi; utemezett=true; forras=utemezett; kero="" ;;
+            workflow_dispatch) forras=kezi; kero="$AKTOR" ;;
+          esac
+          { echo "mod=$mod"; echo "igeny=$igeny"; echo "sha=$sha"; echo "kero=$kero"; echo "forras=${forras:-kezi}"; echo "utemezett=$utemezett"; } >> "$GITHUB_OUTPUT"
+  pipeline:
+    needs: bemenet
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/kiadas.yml@v0.4
+    permissions: { contents: write, issues: write, statuses: read }
+    with:
+      mod: ${{ needs.bemenet.outputs.mod }}
+      igeny: ${{ needs.bemenet.outputs.igeny }}
+      sha: ${{ needs.bemenet.outputs.sha }}
+      kero: ${{ needs.bemenet.outputs.kero }}
+      forras: ${{ needs.bemenet.outputs.forras }}
+      utemezett: ${{ needs.bemenet.outputs.utemezett }}
+      eles_url: ${{ vars.ELES_URL || 'https://ladaderbi-ugyfelter-demo.macht-ferenc.workers.dev' }}
+    secrets: inherit                           # SLACK_BOT_TOKEN (opcionális: CLOUDFLARE_API_TOKEN a KV-íráshoz)

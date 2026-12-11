@@ -1,5 +1,5 @@
 # Vékony hívó: a Slack /igeny parancsából érkező repository_dispatch (igeny_beerkezett) indítja.
-# A pipeline logikája a verziózott pipeline-repóban van (v0.3: kétutas belépés, injekció-kapu, kérdés, átadó jegyzet).
+# A pipeline logikája a verziózott pipeline-repóban van (v0.4: + kiadási lánc; v0.3: kétutas belépés, injekció-kapu, kérdés, átadó jegyzet).
 # A repository_dispatch csak az alapértelmezett ágon lévő workflow-fájlt indítja. A régi (csak szam + fajl) payload is működik.
 name: pipeline-igeny
 run-name: "#${{ github.event.client_payload.igeny.szam }} · igény"
@@ -11,7 +11,7 @@ concurrency:                                   # egy igényre egyszerre egy ír�
   cancel-in-progress: false
 jobs:
   pipeline:
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/igeny-beerkezett.yml@v0.3   # verzióhoz (tag) kötve
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/igeny-beerkezett.yml@v0.4   # verzióhoz (tag) kötve
     permissions: { contents: write, issues: write, statuses: write, actions: read }
     with:
       igeny: ${{ github.event.client_payload.igeny.szam }}

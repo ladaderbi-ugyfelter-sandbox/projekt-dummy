@@ -1,0 +1,41 @@
+# Vékony hívó (v0.4): az éles változat visszaállítása (eles ← eles-elozo vagy a megadott SHA), éles smoke-kal.
+# Indítás: repository_dispatch visszaallitas_inditas (Slack /kiadas visszaallit [sha]) vagy kézzel. A `kiadas` csoportban fut.
+name: pipeline-visszaallitas
+run-name: "visszaállítás · ${{ github.event.client_payload.visszaallitas.sha || github.event.inputs.sha || 'eles-elozo' }}"
+on:
+  repository_dispatch:
+    types: [visszaallitas_inditas]
+  workflow_dispatch:
+    inputs:
+      sha: { description: "Cél main-commit (7–40 karakter; üresen: eles-elozo)", required: false, type: string, default: "" }
+concurrency:
+  group: kiadas
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  bemenet:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.b.outputs.sha }}
+      kero: ${{ steps.b.outputs.kero }}
+    steps:
+      - id: b
+        env:
+          ESEMENY: ${{ toJSON(github.event.client_payload.visszaallitas || github.event.inputs || fromJSON('{}')) }}
+          ESEMENY_NEV: ${{ github.event_name }}
+          AKTOR: ${{ github.actor }}
+        run: |
+          set -euo pipefail
+          sha=$(jq -r '.sha // ""' <<< "$ESEMENY" | tr -dc '0-9a-f'); kero=$(jq -r '.kero // ""' <<< "$ESEMENY" | tr -dc 'A-Za-z0-9_-')
+          [ "$ESEMENY_NEV" != "workflow_dispatch" ] || kero="$AKTOR"
+          { echo "sha=$sha"; echo "kero=$kero"; } >> "$GITHUB_OUTPUT"
+  pipeline:
+    needs: bemenet
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/visszaallitas.yml@v0.4
+    permissions: { contents: write, issues: read }
+    with:
+      sha: ${{ needs.bemenet.outputs.sha }}
+      kero: ${{ needs.bemenet.outputs.kero }}
+      eles_url: ${{ vars.ELES_URL || 'https://ladaderbi-ugyfelter-demo.macht-ferenc.workers.dev' }}
+    secrets: inherit                           # SLACK_BOT_TOKEN (opcionális: CLOUDFLARE_API_TOKEN a KV-íráshoz)

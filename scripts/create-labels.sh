@@ -22,7 +22,7 @@ label "allapot:stop"              "000000" "STOP: minden futás áll ezen az ig�
 label "allapot:tesztek"           "BFD4F2" "2. fázis: tesztek készülnek"
 label "allapot:fejlesztes"        "BFD4F2" "2. fázis: a fejlesztő ügynök dolgozik"
 label "allapot:atnezes"           "BFD4F2" "3. fázis: PR-kapuk és átnézés"
-label "allapot:kesz"              "0E8A16" "Beolvasztva"
+label "allapot:kesz"              "0E8A16" "Kész (v0.4-től az éles kiadás után: allapot:eles)"
 
 # Várakozó jóváhagyások: a Slack-bot az első kattintásnál törli (dupla kattintás szűrése)
 label "var:spec"                  "F9D0C4" "Spec jóváhagyására vár"
@@ -36,10 +36,18 @@ label "allapot:kerdesre-var"      "FBCA04" "v0.3: a felderítő kérdést tett f
 label "tipus:uj-funkcio"          "A2EEEF" "Belépési út: új funkció (alapértelmezés, spec-jóváhagyással)"
 label "tipus:hiba"                "D73A4A" "Belépési út: hibajavítás (gyorsítósáv, ha nem védett és az injekció-kapu tiszta)"
 label "kockazat:vedett"           "B60205" "A gépi kapu védett területet talált: kézi mérnöki átnézés, nincs automatikus merge"
-label "kiadas:azonnali"           "5319E7" "Azonnali élesítést kér (címke nélkül: napi kiadás; v0.4-től hat)"
+label "kiadas:azonnali"           "5319E7" "Azonnali élesítést kér (címke nélkül: napi kiadás)"
 label "forras:slack"              "EDEDED" "Bemenet forrása: Slack"
 label "forras:tesztnaplo"         "EDEDED" "Bemenet forrása: közös tesztnapló"
 label "forras:jira"               "EDEDED" "Bemenet forrása: Jira"
 label "forras:github"             "EDEDED" "Bemenet forrása: GitHub"
+
+# v0.4: kiadási lánc (előnézet → átvétel → kiadás)
+label "allapot:elonezeten"        "C2E0C6" "v0.4: beolvasztva a fő ágra, előnézet és smoke teszt fut"
+label "allapot:atvetelre-var"     "FBCA04" "v0.4: az előnézet kész, átvételre (visszatesztre) vár"
+label "allapot:kiadasra-var"      "0E8A16" "v0.4: átvéve, a következő (napi vagy azonnali) kiadásra vár"
+label "allapot:atvetel-visszadobva" "B60205" "v0.4: az átvételt visszadobták; a kiadás blokkolva"
+label "allapot:eles"              "0E8A16" "v0.4: élesítve (a jegy lezárva)"
+label "kiadas:blokkolt"           "B60205" "v0.4: minden éles kiadás áll, amíg javítás vagy revert rendezi (/kiadas felold #N)"
 
 echo "Kész: a pipeline összes címkéje létrehozva."

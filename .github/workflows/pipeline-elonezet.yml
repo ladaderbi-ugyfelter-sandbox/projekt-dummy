@@ -1,0 +1,43 @@
+# Vékony hívó (v0.4): előnézet → smoke teszt → átvétel (visszateszt) kérése. A logika a pipeline-repó elonezet.yml-jében van.
+# Indítás: push a main-re (emberi beolvasztás), repository_dispatch elonezet_inditas (a pipeline beolvasztása után: a
+# GITHUB_TOKEN-nel végzett merge nem indít push-workflow-t) vagy kézzel (Actions → pipeline-elonezet → Run workflow).
+# Az előnézeti Worker címe: ELONEZET_URL repó-változó, ennek hiányában az alapérték (futásidejű cím, ezért szerepel itt).
+name: pipeline-elonezet
+run-name: "előnézet · ${{ github.event.client_payload.elonezet.igeny && format('#{0}', github.event.client_payload.elonezet.igeny) || github.event.inputs.igeny || github.sha }}"
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["igenyek/**"]               # a bot igényfájl-commitjai nem érintik a felületet
+  repository_dispatch:
+    types: [elonezet_inditas]
+  workflow_dispatch:
+    inputs:
+      sha:   { description: "A vizsgált main-commit (40 karakter; üresen a main feje)", required: false, type: string, default: "" }
+      igeny: { description: "Issue száma (üresen a commitból keresi)", required: false, type: string, default: "" }
+concurrency:
+  group: elonezet
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  bemenet:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.b.outputs.sha }}
+      igeny: ${{ steps.b.outputs.igeny }}
+    steps:
+      - id: b
+        env:
+          ESEMENY: ${{ toJSON(github.event.client_payload.elonezet || github.event.inputs || fromJSON('{}')) }}
+        run: |
+          set -euo pipefail
+          for k in sha igeny; do echo "$k=$(jq -r --arg k "$k" '.[$k] // ""' <<< "$ESEMENY" | tr -dc '0-9a-f')" >> "$GITHUB_OUTPUT"; done
+  pipeline:
+    needs: bemenet
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/elonezet.yml@v0.4
+    permissions: { contents: read, issues: write, statuses: write, pull-requests: read }
+    with:
+      sha: ${{ needs.bemenet.outputs.sha }}
+      igeny: ${{ needs.bemenet.outputs.igeny }}
+      elonezet_url: ${{ vars.ELONEZET_URL || 'https://ladaderbi-ugyfelter-elonezet.macht-ferenc.workers.dev' }}
+    secrets: inherit                           # SLACK_BOT_TOKEN

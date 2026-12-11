@@ -1,0 +1,9 @@
+# Ládaderbi – Ügyféltér projekt: smoke teszt lista (v0.4). Ember tartja karban; az ügynököknek tiltott terület (.pipeline/).
+# Az előnézeti (elonezet.yml) és az éles (kiadas.yml, visszaallitas.yml) ellenőrzés is ezt futtatja.
+#   ut: útvonal · statusz: várt HTTP-státusz · tartalmaz: kötelező szövegrészlet a válaszban
+#   elo_tartalom: true → a fájl élő tartalomból jöjjön (nem a Worker beépített tartaléka), és a kiszolgált SHA-ról
+ellenorzesek:
+  - { ut: "/", statusz: 200, tartalmaz: "Ládaderbi", elo_tartalom: true }
+  - { ut: "/styles.css", statusz: 200, elo_tartalom: true }
+  - { ut: "/app.js", statusz: 200, elo_tartalom: true }
+  - { ut: "/api/health", statusz: 200, tartalmaz: '"allapot":"ok"' }
