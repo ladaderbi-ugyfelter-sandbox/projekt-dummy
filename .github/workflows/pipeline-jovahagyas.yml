@@ -1,20 +1,29 @@
 # Vékony hívó: a Slack-gombokból érkező repository_dispatch (jovahagyas_megerkezett) indítja.
+# Kézi újraindítás (pl. elakadt futás után): Actions → pipeline-jovahagyas → Run workflow, ugyanazokkal az adatokkal,
+# amelyeket a Slack-bot küldene (a jóváhagyás a változatra szól: az artifact_sha-nak a láda-ág fejének kell lennie).
 name: pipeline-jovahagyas
-run-name: "#${{ github.event.client_payload.jovahagyas.igeny }} · ${{ github.event.client_payload.jovahagyas.lepes }} → ${{ github.event.client_payload.jovahagyas.eredmeny }}"
+run-name: "#${{ github.event.client_payload.jovahagyas.igeny || inputs.igeny }} · ${{ github.event.client_payload.jovahagyas.lepes || inputs.lepes }} → ${{ github.event.client_payload.jovahagyas.eredmeny || inputs.eredmeny }}"
 on:
   repository_dispatch:
     types: [jovahagyas_megerkezett]
+  workflow_dispatch:
+    inputs:
+      igeny:        { description: "Issue száma", required: true, type: string }
+      lepes:        { description: "Lépés", required: true, type: choice, options: [spec, atnezes] }
+      eredmeny:     { description: "Döntés", required: true, type: choice, options: [elfogad, visszadob, megjegyzes] }
+      artifact_sha: { description: "A jóváhagyott változat (a láda-ág feje, 40 karakter)", required: true, type: string }
+      megjegyzes:   { description: "Megjegyzés (adat)", required: false, type: string, default: "" }
 concurrency:
-  group: igeny-${{ github.event.client_payload.jovahagyas.igeny }}
+  group: igeny-${{ github.event.client_payload.jovahagyas.igeny || inputs.igeny }}
   cancel-in-progress: false
 jobs:
   pipeline:
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/jovahagyas-megerkezett.yml@v0.1
-    permissions: { contents: write, issues: write }
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/jovahagyas-megerkezett.yml@v0.2
+    permissions: { contents: write, issues: write, pull-requests: write }
     with:
-      igeny: ${{ github.event.client_payload.jovahagyas.igeny }}
-      lepes: ${{ github.event.client_payload.jovahagyas.lepes }}
-      eredmeny: ${{ github.event.client_payload.jovahagyas.eredmeny }}
-      artifact_sha: ${{ github.event.client_payload.jovahagyas.artifact_sha }}
-      megjegyzes: ${{ github.event.client_payload.jovahagyas.megjegyzes }}
+      igeny: ${{ github.event.client_payload.jovahagyas.igeny || inputs.igeny }}
+      lepes: ${{ github.event.client_payload.jovahagyas.lepes || inputs.lepes }}
+      eredmeny: ${{ github.event.client_payload.jovahagyas.eredmeny || inputs.eredmeny }}
+      artifact_sha: ${{ github.event.client_payload.jovahagyas.artifact_sha || inputs.artifact_sha }}
+      megjegyzes: ${{ github.event.client_payload.jovahagyas.megjegyzes || inputs.megjegyzes }}
     secrets: inherit

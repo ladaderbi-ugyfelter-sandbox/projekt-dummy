@@ -14,13 +14,13 @@ label() {  # név szín leírás
 label "allapot:beadva"            "C5DEF5" "Az igény beérkezett Slackről"
 label "allapot:felderites"        "1D76DB" "Spec-kapu rendben, a felderítő ügynök dolgozik"
 label "allapot:jovahagyasra-var"  "FBCA04" "Jóváhagyás kérve Slacken; válaszig a folyamat áll"
-label "allapot:spec-elfogadva"    "0E8A16" "A spec elfogadva (2. fázis: tesztelő ügynök)"
+label "allapot:spec-elfogadva"    "0E8A16" "A spec elfogadva"
 label "allapot:visszadobva"       "B60205" "A jóváhagyó visszadobta; a folyamat áll"
 label "allapot:emberhez"          "D93F0B" "Hiba, lejárt határidő vagy megváltozott tárgy: ember nézze meg"
 label "allapot:stop"              "000000" "STOP: minden futás áll ezen az igényen"
 # Későbbi fázisok állapotai (most még nem használt, de előre létrehozva)
 label "allapot:tesztek"           "BFD4F2" "2. fázis: tesztek készülnek"
-label "allapot:fejlesztes"        "BFD4F2" "2. fázis: fejlesztés folyik"
+label "allapot:fejlesztes"        "BFD4F2" "2. fázis: a fejlesztő ügynök dolgozik"
 label "allapot:atnezes"           "BFD4F2" "3. fázis: PR-kapuk és átnézés"
 label "allapot:kesz"              "0E8A16" "Beolvasztva"
 
