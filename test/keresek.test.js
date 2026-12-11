@@ -142,7 +142,9 @@ describe('Böngészős felület', () => {
   });
 
   test('a stíluslap és a böngészős szkript kiszolgálva', async () => {
-    await request(app).get('/styles.css').expect(200).expect('Content-Type', /css/);
+    const css = await request(app).get('/styles.css').expect(200).expect('Content-Type', /css/);
+    assert.match(css.text, /--hatter:\s*#9ea832\b/);
+    assert.match(css.text, /body\s*\{[^}]*background:\s*var\(--hatter\)/);
     const js = await request(app).get('/app.js').expect(200).expect('Content-Type', /javascript/);
     assert.match(js.text, /\/api\/health/);
     assert.match(js.text, /\/api\/keresek/);
