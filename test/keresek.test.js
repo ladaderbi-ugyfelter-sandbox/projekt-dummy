@@ -150,9 +150,9 @@ describe('Böngészős felület', () => {
     assert.doesNotMatch(js.text, /\/api\/keresek/);
   });
 
-  test('GET /styles.css → zöld az oldal háttere', async () => {
+  test('GET /styles.css → fehér az oldal háttere', async () => {
     const css = await request(app).get('/styles.css').expect(200).expect('Content-Type', /css/);
-    assert.match(css.text, /--hatter:\s*#16a34a\b/i);
+    assert.match(css.text, /--hatter:\s*#fff(?:fff)?\b/i);
     assert.match(css.text, /body\s*\{[^}]*background:\s*var\(--hatter\)/);
   });
 });
