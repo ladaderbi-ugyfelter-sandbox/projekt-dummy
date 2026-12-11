@@ -65,3 +65,9 @@ gh api "repos/$R/dispatches" -f event_type=jovahagyas_megerkezett \
 ```
 
 Helyi ellenőrzés: `npm ci && npm test` és `.pipeline/spec-kapu.sh igenyek/I-01.md`.
+
+## Előnézet és éles (pipeline v0.4)
+
+- **Előnézet (tesztkörnyezet):** a `ladaderbi-ugyfelter-elonezet` Worker mindig a `main` legfrissebb commitját mutatja, felül „ELŐNÉZET (tesztkörnyezet)” sávval. Minden beolvasztás után smoke teszt fut (`.pipeline/smoke.yml`), majd az igény átvételre (visszatesztre) vár.
+- **Éles:** a `ladaderbi-ugyfelter-demo` Worker kizárólag az `eles` git címkén lévő, átvett és kiadott változatot mutatja (előző: `eles-elozo`). Kiadás naponta 07:30-kor (Budapest), vagy azonnal (`/kiadas azonnal`, az átvétel-kártya gombja, illetve Actions → `pipeline-kiadas`). Visszaállítás: `/kiadas visszaallit [sha]` vagy Actions → `pipeline-visszaallitas`.
+- Mindkét Worker `/health` végpontja megadja a kiszolgált commit SHA-t (`kornyezet`: `elonezet` / `eles`).
