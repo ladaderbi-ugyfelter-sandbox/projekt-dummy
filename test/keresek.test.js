@@ -155,4 +155,9 @@ describe('Böngészős felület', () => {
     assert.match(css.text, /--hatter:\s*#16a34a\b/i);
     assert.match(css.text, /body\s*\{[^}]*background:\s*var\(--hatter\)/);
   });
+
+  test('GET / → napocska emoji megjelenik az Üdvözlő lap szövegében', async () => {
+    const res = await request(app).get('/').expect(200).expect('Content-Type', /html/);
+    assert.match(res.text, /☀️/);
+  });
 });
