@@ -1,4 +1,4 @@
-# Vékony hívó (v0.4): az éles változat visszaállítása (eles ← eles-elozo vagy a megadott SHA), éles smoke-kal.
+# Vékony hívó (v0.5; v0.4): az éles változat visszaállítása (eles ← eles-elozo vagy a megadott SHA), éles smoke-kal.
 # Indítás: repository_dispatch visszaallitas_inditas (Slack /kiadas visszaallit [sha]) vagy kézzel. A `kiadas` csoportban fut.
 name: pipeline-visszaallitas
 run-name: "visszaállítás · ${{ github.event.client_payload.visszaallitas.sha || github.event.inputs.sha || 'eles-elozo' }}"
@@ -32,7 +32,7 @@ jobs:
           { echo "sha=$sha"; echo "kero=$kero"; } >> "$GITHUB_OUTPUT"
   pipeline:
     needs: bemenet
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/visszaallitas.yml@v0.4
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/visszaallitas.yml@v0.5
     permissions: { contents: write, issues: read }
     with:
       sha: ${{ needs.bemenet.outputs.sha }}

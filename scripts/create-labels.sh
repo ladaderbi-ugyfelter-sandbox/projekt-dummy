@@ -38,6 +38,8 @@ label "tipus:hiba"                "D73A4A" "Belépési út: hibajavítás (gyors
 label "kockazat:vedett"           "B60205" "A gépi kapu védett területet talált: kézi mérnöki átnézés, nincs automatikus merge"
 label "kiadas:azonnali"           "5319E7" "Azonnali élesítést kér (címke nélkül: napi kiadás)"
 label "forras:slack"              "EDEDED" "Bemenet forrása: Slack"
+label "forras:pult"               "EDEDED" "Bemenet forrása: Ládaderbi pult (webes felület)"
+label "forras:claude"             "EDEDED" "Bemenet forrása: Claude-csatlakozó (a pulton át)"
 label "forras:tesztnaplo"         "EDEDED" "Bemenet forrása: közös tesztnapló"
 label "forras:jira"               "EDEDED" "Bemenet forrása: Jira"
 label "forras:github"             "EDEDED" "Bemenet forrása: GitHub"
