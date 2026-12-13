@@ -141,12 +141,15 @@ describe('Böngészős felület', () => {
     assert.doesNotMatch(res.text, /href="#keresek"/);
     assert.doesNotMatch(res.text, /id="keresek-lap"/);
     assert.doesNotMatch(res.text, /id="udvozlo-lap"[^>]*hidden/);
+    assert.doesNotMatch(res.text, /id="egeszseg"/);
+    assert.doesNotMatch(res.text, /Állapot ellenőrzése/);
   });
 
   test('a stíluslap és a böngészős szkript kiszolgálva', async () => {
     await request(app).get('/styles.css').expect(200).expect('Content-Type', /css/);
     const js = await request(app).get('/app.js').expect(200).expect('Content-Type', /javascript/);
-    assert.match(js.text, /\/api\/health/);
+    assert.doesNotMatch(js.text, /Rendszer működik/);
+    assert.doesNotMatch(js.text, /\/api\/health/);
     assert.doesNotMatch(js.text, /\/api\/keresek/);
   });
 
