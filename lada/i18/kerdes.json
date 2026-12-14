@@ -1,0 +1,22 @@
+{
+  "verzio": 1,
+  "kerdes": "Az Üdvözlő lap melyik szövegének a végére kerüljön a pont?",
+  "opciok": [
+    {
+      "id": "a",
+      "cimke": "Lábléc („…csak szintetikus adat.”)",
+      "kovetkezmeny": "A footer szövege pontra végződik; a meglévő tesztek nem sérülnek, új teszt ellenőrzi."
+    },
+    {
+      "id": "b",
+      "cimke": "Főcím felkiáltójel helyett („…projektben.”)",
+      "kovetkezmeny": "A #udvozlo-cim végén a „!” helyett „.” lesz; a meglévő főcím-tesztet is frissíteni kell."
+    },
+    {
+      "id": "c",
+      "cimke": "Hero felirat („Üdvözlő lap.”)",
+      "kovetkezmeny": "A .hero-felirat szövege pontra végződik; új teszt ellenőrzi."
+    }
+  ],
+  "alapertelmezett": "a"
+}
