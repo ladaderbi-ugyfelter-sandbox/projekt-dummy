@@ -1,0 +1,17 @@
+{
+  "verzio": 1,
+  "kerdes": "A repóban jelenleg nincs Támogatói munkatér / Ügyfelek menüpont. Hogyan haladjunk tovább?",
+  "opciok": [
+    {
+      "id": "a",
+      "cimke": "Új szintetikus Ügyfelek nézet + belső kereső ebben a repóban",
+      "kovetkezmeny": "Létrehozzuk az Ügyfelek menüpontot szintetikus adatokkal és a nézet felső sarkában lévő belső keresővel."
+    },
+    {
+      "id": "b",
+      "cimke": "Másik rendszerre vonatkozik (elutasítás / lezárás)",
+      "kovetkezmeny": "Ebben a repóban nem történik kódmódosítás, az igény lezárható."
+    }
+  ],
+  "alapertelmezett": "a"
+}
