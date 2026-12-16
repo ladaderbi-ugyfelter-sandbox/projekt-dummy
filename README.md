@@ -30,6 +30,7 @@ A rétegek, az API és a bővítés lépései: [`ARCHITECTURE.md`](ARCHITECTURE.
 | `.github/workflows/pipeline-iranyito.yml` | Ütemezett hívó (15 percenként) → `ladaderbi-pipeline/iranyito.yml@v0.2` |
 | `.pipeline/spec-kapu.sh` | Gépi spec-kapu: kötelező szakaszok, elfogadási feltételek, kitöltetlen helyek, ügyféladat-minták |
 | `.pipeline/model-routing.yml` | Modellszintek (Cursor CLI), szerepenkénti korlátok, felminősítés, eszkaláció |
+| `.pipeline/meres.yml` | Az AI-költség BECSLÉSE (USD / futásperc modellszintenként) a mérési sorokhoz (pipeline v0.5.2); mért költség csak a `CURSOR_ADMIN_API_KEY` titokkal |
 | `.pipeline/alkotmany-kivonat.md` | A nyolc rangsorolt elv és a működési alapszabályok (minden ügynök promptjának eleje) |
 | `.pipeline/agents/felderito.md` | A felderítő ügynök szabályfájlja (1. fázis) |
 | `.pipeline/agents/fejleszto.md` | A fejlesztő ügynök szabályfájlja (2. fázis: `src/`, `public/`, `test/`, `npm test`, `lada/i<szám>/fejlesztes.md`) |
@@ -42,7 +43,7 @@ A rétegek, az API és a bővítés lépései: [`ARCHITECTURE.md`](ARCHITECTURE.
 1. `./scripts/beallit-org.sh <szervezet>` (mindkét repóban), majd commit és push. A `ladaderbi-pipeline` repón: `git tag v0.2 && git push --tags`.
 2. `./scripts/create-labels.sh <szervezet>/projekt-dummy`
 3. Repó-secretek: `CURSOR_API_KEY` (a kísérletben saját Cursor-fiók kulcsa; céges fiókra váltáskor csak ezt kell cserélni), `SLACK_BOT_TOKEN`.
-4. Repó-változók: `SLACK_CSATORNA` (C… azonosító, ahol a bot tag), `JOVAHAGYO_ALAP` (U… vagy C… azonosító), opcionálisan `JOVAHAGYO_SPEC`, `JOVAHAGYO_ATNEZES`, `PIPELINE_VESZFEK` (`true` = minden áll), `EMLEKEZTETO_ORA` (alap: 4), `HATARIDO_ORA` (alap: 24).
+4. Repó-változók: `SLACK_CSATORNA` (C… azonosító, ahol a bot tag), `JOVAHAGYO_ALAP` (U… vagy C… azonosító), opcionálisan `JOVAHAGYO_SPEC`, `JOVAHAGYO_ATNEZES`, `PIPELINE_VESZFEK` (`true` = minden áll), `EMLEKEZTETO_ORA` (alap: 4), `HATARIDO_ORA` (alap: 24). AI-mérés (v0.5.2): `MERES_OLVASOK` – vesszővel elválasztott U… azonosítók vagy C… csatorna; csak ők kérhetik le a mérést (Slack `/meres`, pult, Claude `igeny_merese`); hiányzó vagy üres változónál senki. A mérési kommentek az issue-kon a repó olvasói számára továbbra is láthatók.
 5. Settings → Actions → General: „Read and write permissions” a `GITHUB_TOKEN`-nek és „Allow GitHub Actions to create and approve pull requests” (a 2. fázis PR-t nyit); a `ladaderbi-pipeline` repóban „Accessible from repositories in the organization” (Access).
 6. Ruleset a fő ágra: közvetlen push tiltva, kötelező `ci / npm test`, merge queue.
 

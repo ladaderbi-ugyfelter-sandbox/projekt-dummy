@@ -40,7 +40,7 @@ jobs:
           { echo "megjegyzes<<MEGJ_VEGE"; jq -r '.megjegyzes // ""' <<< "$ESEMENY"; echo "MEGJ_VEGE"; } >> "$GITHUB_OUTPUT"
   pipeline:
     needs: bemenet
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/jovahagyas-megerkezett.yml@v0.5.1
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/jovahagyas-megerkezett.yml@v0.5.2
     permissions: { contents: write, issues: write, pull-requests: write, statuses: write, actions: read }
     with:
       igeny: ${{ needs.bemenet.outputs.igeny }}

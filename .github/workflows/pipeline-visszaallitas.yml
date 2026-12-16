@@ -32,7 +32,7 @@ jobs:
           { echo "sha=$sha"; echo "kero=$kero"; } >> "$GITHUB_OUTPUT"
   pipeline:
     needs: bemenet
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/visszaallitas.yml@v0.5.1
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/visszaallitas.yml@v0.5.2
     permissions: { contents: write, issues: read }
     with:
       sha: ${{ needs.bemenet.outputs.sha }}
