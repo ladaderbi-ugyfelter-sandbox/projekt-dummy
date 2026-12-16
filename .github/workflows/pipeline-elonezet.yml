@@ -34,7 +34,7 @@ jobs:
           for k in sha igeny; do echo "$k=$(jq -r --arg k "$k" '.[$k] // ""' <<< "$ESEMENY" | tr -dc '0-9a-f')" >> "$GITHUB_OUTPUT"; done
   pipeline:
     needs: bemenet
-    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/elonezet.yml@v0.5.2
+    uses: ladaderbi-ugyfelter-sandbox/ladaderbi-pipeline/.github/workflows/elonezet.yml@v0.5.3
     permissions: { contents: read, issues: write, statuses: write, pull-requests: read }
     with:
       sha: ${{ needs.bemenet.outputs.sha }}

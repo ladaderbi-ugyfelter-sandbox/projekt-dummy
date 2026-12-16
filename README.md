@@ -25,12 +25,12 @@ A rétegek, az API és a bővítés lépései: [`ARCHITECTURE.md`](ARCHITECTURE.
 | `test/keresek.test.js` | Logikai és HTTP-tesztek (`node:test` + `supertest`) |
 | `ARCHITECTURE.md` | Fejlesztői és ügynöki útmutató: rétegek, API, új végpont és felületi funkció hozzáadása |
 | `.github/workflows/ci.yml` | `npm ci` + `npm test` PR-on, merge queue-ban (`merge_group`) és a fő ágon |
-| `.github/workflows/pipeline-igeny.yml` | Vékony hívó: `igeny_beerkezett` → `ladaderbi-pipeline/igeny-beerkezett.yml@v0.2` |
-| `.github/workflows/pipeline-jovahagyas.yml` | Vékony hívó: `jovahagyas_megerkezett` → `ladaderbi-pipeline/jovahagyas-megerkezett.yml@v0.2` |
-| `.github/workflows/pipeline-iranyito.yml` | Ütemezett hívó (15 percenként) → `ladaderbi-pipeline/iranyito.yml@v0.2` |
+| `.github/workflows/pipeline-igeny.yml` | Vékony hívó: `igeny_beerkezett` → `ladaderbi-pipeline/igeny-beerkezett.yml@v0.5.3` |
+| `.github/workflows/pipeline-jovahagyas.yml` | Vékony hívó: `jovahagyas_megerkezett` → `ladaderbi-pipeline/jovahagyas-megerkezett.yml@v0.5.3` |
+| `.github/workflows/pipeline-iranyito.yml` | Ütemezett hívó (15 percenként) → `ladaderbi-pipeline/iranyito.yml@v0.5.3` |
 | `.pipeline/spec-kapu.sh` | Gépi spec-kapu: kötelező szakaszok, elfogadási feltételek, kitöltetlen helyek, ügyféladat-minták |
 | `.pipeline/model-routing.yml` | Modellszintek (Cursor CLI), szerepenkénti korlátok, felminősítés, eszkaláció |
-| `.pipeline/meres.yml` | Az AI-költség BECSLÉSE (USD / futásperc modellszintenként) a mérési sorokhoz (pipeline v0.5.2); mért költség csak a `CURSOR_ADMIN_API_KEY` titokkal |
+| `.pipeline/meres.yml` | Az AI-költség BECSLÉSE (USD / futásperc modellszintenként) a mérési sorokhoz (pipeline v0.5.2-től); mért költség csak a `CURSOR_ADMIN_API_KEY` titokkal |
 | `.pipeline/alkotmany-kivonat.md` | A nyolc rangsorolt elv és a működési alapszabályok (minden ügynök promptjának eleje) |
 | `.pipeline/agents/felderito.md` | A felderítő ügynök szabályfájlja (1. fázis) |
 | `.pipeline/agents/fejleszto.md` | A fejlesztő ügynök szabályfájlja (2. fázis: `src/`, `public/`, `test/`, `npm test`, `lada/i<szám>/fejlesztes.md`) |

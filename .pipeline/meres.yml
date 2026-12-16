@@ -7,7 +7,7 @@
 # Mért költség: ha a repóban (vagy a szervezetben) megjelenik a CURSOR_ADMIN_API_KEY titok (céges Cursor-admin hozza létre),
 # az Irányító óránként a Cursor admin API-ból kitölti a mért értéket ("forras": "mert"); addig ez a becslés látszik.
 # Kalibrálás: havonta vesd össze a mérési sorok becsült összegét a Cursor havi használati kimutatásával, és igazítsd a díjakat.
-# A fájl a .pipeline/ alatt van, ezért módosításához CODEOWNERS-jóváhagyás kell.
+# A fájl a .pipeline/ alatt van: az ügynök nem írhatja (a pipeline tiltja), módosításához emberi PR-átnézés kell.
 
 verzio: 1
 

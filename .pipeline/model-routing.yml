@@ -4,7 +4,7 @@
 # Ki dönt? NEM egy AI. Az agent-run.yml "Modell és korlátok" lépése ezt a fájlt olvassa (yq),
 # és determinisztikusan számolja ki: szerep alapértelmezése → felminősítés (bonyolultság, kockázat)
 # → eszkaláció (hányadik kör) → kemény korlátok. Ugyanaz a bemenet mindig ugyanazt a modellt adja.
-# A fájl a .pipeline/ alatt van, ezért módosításához CODEOWNERS-jóváhagyás kell.
+# A fájl a .pipeline/ alatt van: az ügynök nem írhatja (a pipeline tiltja), módosításához emberi PR-átnézés kell; a vedett-kapu is védett területként jelöli (ugynok-utasitasok).
 # A DRED sora tájékoztató: a bíró a saját repójában (ladaderbi-ugyfelter-sandbox/ladaderbi-biro) ugyanilyen fájlt használ.
 
 verzio: 1
