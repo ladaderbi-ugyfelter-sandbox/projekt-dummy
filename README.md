@@ -28,6 +28,9 @@ A rétegek, az API és a bővítés lépései: [`ARCHITECTURE.md`](ARCHITECTURE.
 | `.github/workflows/pipeline-igeny.yml` | Vékony hívó: `igeny_beerkezett` → `ladaderbi-pipeline/igeny-beerkezett.yml@v0.5.3` |
 | `.github/workflows/pipeline-jovahagyas.yml` | Vékony hívó: `jovahagyas_megerkezett` → `ladaderbi-pipeline/jovahagyas-megerkezett.yml@v0.5.3` |
 | `.github/workflows/pipeline-iranyito.yml` | Ütemezett hívó (15 percenként) → `ladaderbi-pipeline/iranyito.yml@v0.5.3` |
+| `.github/workflows/pipeline-elonezet.yml` | Vékony hívó: push a fő ágra (az `igenyek/**` kivételével), `elonezet_inditas` vagy kézi indítás → `ladaderbi-pipeline/elonezet.yml@v0.5.3` (előnézet, smoke teszt, átvétel kérése) |
+| `.github/workflows/pipeline-kiadas.yml` | Vékony hívó: napi ütemezés, `kiadas_inditas` / `kiadas_inditasa` vagy kézi indítás → `ladaderbi-pipeline/kiadas.yml@v0.5.3` (éles kiadás) |
+| `.github/workflows/pipeline-visszaallitas.yml` | Vékony hívó: `visszaallitas_inditas` vagy kézi indítás → `ladaderbi-pipeline/visszaallitas.yml@v0.5.3` (az éles változat visszaállítása) |
 | `.pipeline/spec-kapu.sh` | Gépi spec-kapu: kötelező szakaszok, elfogadási feltételek, kitöltetlen helyek, ügyféladat-minták |
 | `.pipeline/model-routing.yml` | Modellszintek (Cursor CLI), szerepenkénti korlátok, felminősítés, eszkaláció |
 | `.pipeline/meres.yml` | Az AI-költség BECSLÉSE (USD / futásperc modellszintenként) a mérési sorokhoz (pipeline v0.5.2-től); mért költség csak a `CURSOR_ADMIN_API_KEY` titokkal |
@@ -40,7 +43,7 @@ A rétegek, az API és a bővítés lépései: [`ARCHITECTURE.md`](ARCHITECTURE.
 
 ## Beállítás a kísérleti szervezetben
 
-1. `./scripts/beallit-org.sh <szervezet>` (mindkét repóban), majd commit és push. A `ladaderbi-pipeline` repón: `git tag v0.2 && git push --tags`.
+1. `./scripts/beallit-org.sh <szervezet>` (mindkét repóban), majd commit és push. A `ladaderbi-pipeline` repón annotált verziótag: `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z` (a hívók jelenleg a `v0.5.3`-at használják).
 2. `./scripts/create-labels.sh <szervezet>/projekt-dummy`
 3. Repó-secretek: `CURSOR_API_KEY` (a kísérletben saját Cursor-fiók kulcsa; céges fiókra váltáskor csak ezt kell cserélni), `SLACK_BOT_TOKEN`.
 4. Repó-változók: `SLACK_CSATORNA` (C… azonosító, ahol a bot tag), `JOVAHAGYO_ALAP` (U… vagy C… azonosító), opcionálisan `JOVAHAGYO_SPEC`, `JOVAHAGYO_ATNEZES`, `PIPELINE_VESZFEK` (`true` = minden áll), `EMLEKEZTETO_ORA` (alap: 4), `HATARIDO_ORA` (alap: 24). AI-mérés (v0.5.2): `MERES_OLVASOK` – vesszővel elválasztott U… azonosítók vagy C… csatorna; csak ők kérhetik le a mérést (Slack `/meres`, pult, Claude `igeny_merese`); hiányzó vagy üres változónál senki. A mérési kommentek az issue-kon a repó olvasói számára továbbra is láthatók.
